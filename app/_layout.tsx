@@ -52,6 +52,13 @@ export default function RootLayout() {
           <Stack.Screen name="product/new" />
           <Stack.Screen name="product/[id]" />
           <Stack.Screen name="purchase/new" />
+          <Stack.Screen name="shift/open" />
+          <Stack.Screen name="shift/sale" />
+          <Stack.Screen name="shift/open-box" />
+          <Stack.Screen name="shift/waste" />
+          <Stack.Screen name="shift/expense" />
+          <Stack.Screen name="shift/close" />
+          <Stack.Screen name="history/[id]" />
         </Stack.Protected>
       </Stack>
     </>

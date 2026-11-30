@@ -37,3 +37,27 @@ export async function getStockForProduct(db: Db, productId: string): Promise<Sto
   const parsed = stockRowSchema.parse(row);
   return { boxes: parsed.boxes, loose: parsed.loose };
 }
+
+/**
+ * Stock de todos los productos hasta un instante (por fecha del movimiento).
+ * Con `untilIso` null equivale al stock actual. Sirve para saber con qué stock
+ * abrió y con cuál cerró un turno, sin guardar copias que se desactualicen.
+ */
+export async function getStockByProductAt(
+  db: Db,
+  untilIso: string | null,
+): Promise<Map<string, StockLevel>> {
+  const rows =
+    untilIso === null
+      ? await db.getAllAsync<unknown>(`${STOCK_SELECT} GROUP BY product_id`)
+      : await db.getAllAsync<unknown>(
+          `${STOCK_SELECT} AND occurred_at <= ? GROUP BY product_id`,
+          [untilIso],
+        );
+  const map = new Map<string, StockLevel>();
+  for (const row of rows) {
+    const parsed = stockRowSchema.parse(row);
+    map.set(parsed.product_id, { boxes: parsed.boxes, loose: parsed.loose });
+  }
+  return map;
+}

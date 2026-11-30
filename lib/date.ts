@@ -44,6 +44,14 @@ export function formatDate(iso: string): string {
   return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 }
 
+/** Hora local "14:05". */
+export function formatTime(iso: string): string {
+  const d = new Date(iso);
+  const hours = String(d.getHours()).padStart(2, '0');
+  const minutes = String(d.getMinutes()).padStart(2, '0');
+  return `${hours}:${minutes}`;
+}
+
 /** "Hoy", "Ayer" o la fecha. */
 export function formatRelativeDay(iso: string, now = new Date()): string {
   const d = new Date(iso);

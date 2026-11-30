@@ -1,6 +1,8 @@
+import { useHistoryStore } from './history-store';
 import { useInventoryStore } from './inventory-store';
 import { usePurchasesStore } from './purchases-store';
 import { useSessionStore } from './session-store';
+import { useShiftStore } from './shift-store';
 
 /** Arranque de la app: sesión primero, luego los datos de cada dominio. */
 export async function bootstrapApp(): Promise<void> {
@@ -9,5 +11,7 @@ export async function bootstrapApp(): Promise<void> {
   await Promise.all([
     useInventoryStore.getState().load(),
     usePurchasesStore.getState().load(),
+    useShiftStore.getState().load(),
+    useHistoryStore.getState().load(),
   ]);
 }

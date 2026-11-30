@@ -94,4 +94,12 @@ export const MIGRATIONS: Migration[] = [
       `CREATE INDEX idx_movements_updated ON movements (updated_at)`,
     ],
   },
+  {
+    // Fase 3: reparto de la ganancia guardado al cerrar el turno.
+    version: 2,
+    statements: [
+      `ALTER TABLE shifts ADD COLUMN split_owner_id TEXT`,
+      `ALTER TABLE shifts ADD COLUMN split_owner_percent REAL NOT NULL DEFAULT 50`,
+    ],
+  },
 ];

@@ -55,6 +55,8 @@ export const SHIFTS = {
     'opening_cash',
     'counted_cash',
     'edited_after_close',
+    'split_owner_id',
+    'split_owner_percent',
     ...SYNC_COLUMNS,
   ],
   booleanColumns: ['edited_after_close'],

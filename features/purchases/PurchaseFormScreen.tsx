@@ -22,7 +22,7 @@ import { nowIso } from '@/lib/ids';
 import { purchaseFormSchema } from '@/lib/schemas';
 import { useInventoryStore } from '@/stores/inventory-store';
 import { usePurchasesStore } from '@/stores/purchases-store';
-import { ProductPicker } from './ProductPicker';
+import { ProductPicker } from '@/components/form/ProductPicker';
 
 export function PurchaseFormScreen() {
   const router = useRouter();
