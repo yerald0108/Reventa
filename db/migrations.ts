@@ -103,3 +103,6 @@ export const MIGRATIONS: Migration[] = [
     ],
   },
 ];
+
+/** Versión actual del esquema; viaja en los archivos de sincronización. */
+export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;

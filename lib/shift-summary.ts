@@ -190,7 +190,10 @@ export interface SummaryInput {
   /** Compras y ajustes con fecha dentro del turno (de cualquier turno o sin turno). */
   windowMovements: readonly Movement[];
   products: readonly Product[];
+  /** Perfiles activos (para resolver a los dos dueños). */
   users: readonly User[];
+  /** Todos los perfiles, también unificados, para poner nombre a quien hizo cada venta. */
+  authors: readonly User[];
   stockAtOpen: ReadonlyMap<string, StockLevel>;
   stockAtEnd: ReadonlyMap<string, StockLevel>;
 }
@@ -220,7 +223,7 @@ function emptyLine(productId: string, product: Product | undefined): ProductSumm
 }
 
 export function computeShiftSummary(input: SummaryInput): ShiftSummary {
-  const { shift, shiftMovements, windowMovements, products, users } = input;
+  const { shift, shiftMovements, windowMovements, products, users, authors } = input;
   const productById = new Map(products.map((product) => [product.id, product]));
   const lines = new Map<string, ProductSummaryLine>();
   const people = new Map<string, PersonSummaryLine>();
@@ -265,7 +268,7 @@ export function computeShiftSummary(input: SummaryInput): ShiftSummary {
 
         const person = people.get(movement.createdBy) ?? {
           userId: movement.createdBy,
-          name: users.find((user) => user.id === movement.createdBy)?.name ?? 'Desconocido',
+          name: authors.find((user) => user.id === movement.createdBy)?.name ?? 'Desconocido',
           salesCount: 0,
           salesTotal: 0,
         };

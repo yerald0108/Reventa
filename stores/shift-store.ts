@@ -6,6 +6,7 @@ import {
   recordSale,
   recordWaste,
 } from '@/db/repositories/shift-movements';
+import { listOpenShifts } from '@/db/repositories/shift-merge';
 import { closeShift, getOpenShift, openShift } from '@/db/repositories/shifts';
 import { AppError, toUserMessage } from '@/lib/errors';
 import type {
@@ -30,6 +31,8 @@ interface ShiftState {
   shift: Shift | null;
   /** Movimientos del turno abierto, del más reciente al más antiguo. */
   movements: Movement[];
+  /** Turnos abiertos que hay ahora; más de uno (tras sincronizar) se puede fusionar. */
+  openCount: number;
 
   load: () => Promise<void>;
   open: (values: OpenShiftFormValues) => Promise<Shift>;
@@ -56,14 +59,15 @@ export const useShiftStore = create<ShiftState>((set, get) => {
     error: null,
     shift: null,
     movements: [],
+    openCount: 0,
 
     load: async () => {
       // Solo muestra "cargando" la primera vez; los refrescos son silenciosos.
       if (get().status !== 'ready') set({ status: 'loading', error: null });
       try {
-        const shift = await getOpenShift();
+        const [shift, openShifts] = await Promise.all([getOpenShift(), listOpenShifts()]);
         const movements = shift ? await listShiftMovements(shift.id) : [];
-        set({ status: 'ready', error: null, shift, movements });
+        set({ status: 'ready', error: null, shift, movements, openCount: openShifts.length });
       } catch (error) {
         set({ status: 'error', error: toUserMessage(error) });
       }

@@ -9,6 +9,7 @@ import { getStockByProductAt } from './stock';
 interface SharedContext {
   products: Product[];
   users: User[];
+  authors: User[];
 }
 
 async function loadContext(db: Db): Promise<SharedContext> {
@@ -17,6 +18,7 @@ async function loadContext(db: Db): Promise<SharedContext> {
   return {
     products: parseRows(PRODUCTS, productRows),
     users: await listActive(db, USERS, 'created_at ASC'),
+    authors: parseRows(USERS, await db.getAllAsync<Record<string, unknown>>('SELECT * FROM users')),
   };
 }
 
@@ -49,12 +51,26 @@ async function buildSummary(
     getStockByProductAt(db, shift.closedAt),
   ]);
 
+  // Movimientos del turno que llegaron (sincronización) con fecha posterior al cierre:
+  // siguen siendo del turno, así que también cuentan en su stock final.
+  if (shift.closedAt !== null) {
+    for (const movement of shiftMovements) {
+      if (movement.occurredAt <= shift.closedAt || !('productId' in movement)) continue;
+      const current = stockAtEnd.get(movement.productId) ?? { boxes: 0, loose: 0 };
+      stockAtEnd.set(movement.productId, {
+        boxes: current.boxes + movement.boxesDelta,
+        loose: current.loose + movement.looseDelta,
+      });
+    }
+  }
+
   return computeShiftSummary({
     shift,
     shiftMovements,
     windowMovements,
     products: context.products,
     users: context.users,
+    authors: context.authors,
     stockAtOpen,
     stockAtEnd,
   });

@@ -2,12 +2,20 @@ import { MAX_OWNERS } from '@/constants/config';
 import { AppError } from '@/lib/errors';
 import { userDraftSchema, type User, type UserDraft } from '@/lib/schemas';
 import { getDb } from '../client';
-import { insertRecord, listActive, stampCreate } from '../repository';
+import type { Row } from '../mappers';
+import { insertRecord, listActive, parseRows, stampCreate } from '../repository';
 import { USERS } from '../tables';
 
 export async function listUsers(): Promise<User[]> {
   const db = await getDb();
   return listActive(db, USERS, 'created_at ASC');
+}
+
+/** Todos los perfiles, también los unificados/eliminados: solo para mostrar nombres de autores. */
+export async function listAllUsers(): Promise<User[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<Row>('SELECT * FROM users ORDER BY created_at ASC');
+  return parseRows(USERS, rows);
 }
 
 /**

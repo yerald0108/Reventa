@@ -46,6 +46,8 @@ export default function RootLayout() {
         <Stack.Protected guard={!hasProfile}>
           <Stack.Screen name="onboarding" />
         </Stack.Protected>
+        {/* Disponible también sin perfil: un teléfono nuevo importa los datos antes de elegir quién es. */}
+        <Stack.Screen name="sync" />
         <Stack.Protected guard={hasProfile}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="profiles" options={{ presentation: 'modal' }} />

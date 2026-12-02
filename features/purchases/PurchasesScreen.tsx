@@ -30,7 +30,7 @@ export function PurchasesScreen() {
   const [period, setPeriod] = useState<Period>('month');
   const { purchases, status, error, load } = usePurchasesStore();
   const items = useInventoryStore((state) => state.items);
-  const users = useSessionStore((state) => state.users);
+  const users = useSessionStore((state) => state.allUsers);
 
   const start = periodStartIso(period);
   // Las fechas ISO UTC se comparan como texto.

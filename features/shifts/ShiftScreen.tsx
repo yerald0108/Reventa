@@ -14,6 +14,7 @@ import { ProfileButton } from '@/features/users/ProfileButton';
 import { useInventoryStore } from '@/stores/inventory-store';
 import { useSessionStore } from '@/stores/session-store';
 import { useShiftStore } from '@/stores/shift-store';
+import { MergeShiftsCard } from '@/features/sync/MergeShiftsCard';
 import { MovementRow } from './MovementRow';
 import { ShiftTotalsCard } from './ShiftTotalsCard';
 
@@ -21,7 +22,7 @@ export function ShiftScreen() {
   const router = useRouter();
   const { shift, movements, status, error, load } = useShiftStore();
   const items = useInventoryStore((state) => state.items);
-  const users = useSessionStore((state) => state.users);
+  const users = useSessionStore((state) => state.allUsers);
 
   if (status === 'error') {
     return (
@@ -72,6 +73,7 @@ export function ShiftScreen() {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View style={styles.header}>
+            <MergeShiftsCard />
             <ShiftTotalsCard totals={totals} openingCash={shift.openingCash} />
             <View style={styles.tiles}>
               <ActionTile

@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { newId, nowIso } from '@/lib/ids';
 import type { Actor } from '@/types';
+import { notifyLocalChange } from './change-events';
 import type { Db } from './client';
 import { recordToValues, rowToRecord, type Row } from './mappers';
 import type { TableDef } from './tables';
@@ -52,6 +53,7 @@ export async function insertRecord<S extends z.ZodType>(
     `INSERT INTO ${def.name} (${def.columns.join(', ')}) VALUES (${placeholders})`,
     values,
   );
+  notifyLocalChange();
   return parsed;
 }
 
@@ -69,6 +71,7 @@ export async function updateRecord<S extends z.ZodType>(
     `UPDATE ${def.name} SET ${columns.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`,
     [...values, id],
   );
+  notifyLocalChange();
   return parsed;
 }
 

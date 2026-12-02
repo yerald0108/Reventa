@@ -5,3 +5,4 @@ export * from './shift';
 export * from './movement';
 export * from './shift-forms';
 export * from './close-shift';
+export * from './sync';
